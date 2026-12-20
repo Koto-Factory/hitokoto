@@ -295,9 +295,9 @@ std::optional<OrderedListExtent> orderedListExtent(const LineAt& lineAt, std::si
     while (const auto above = siblingFrom(lineAt, first, -1, extent.column, extent.delimiter)) {
         first = *above;
     }
-    std::optional<std::size_t> item = first;
-    while (item.has_value()) {
-        const std::size_t at = *item;
+    // Walked by index, not through the optional siblingFrom returns: clang-tidy 18 does not see a
+    // loop condition checking the optional before its use.
+    for (std::size_t at = first;;) {
         const auto text = lineAt(at);
         if (!text) {
             break;
@@ -308,7 +308,11 @@ std::optional<OrderedListExtent> orderedListExtent(const LineAt& lineAt, std::si
         }
         extent.items.push_back(at);
         extent.digits = std::max(extent.digits, static_cast<std::uint8_t>(parsed->delimiter - parsed->digitsStart));
-        item = siblingFrom(lineAt, at, 1, extent.column, extent.delimiter);
+        const auto next = siblingFrom(lineAt, at, 1, extent.column, extent.delimiter);
+        if (!next) {
+            break;
+        }
+        at = *next;
     }
     return extent;
 }
