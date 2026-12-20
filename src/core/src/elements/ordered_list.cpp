@@ -281,7 +281,10 @@ namespace hitokoto::core {
 
 std::optional<OrderedListExtent> orderedListExtent(const LineAt& lineAt, std::size_t index) {
     const auto line = lineAt(index);
-    const auto p = line ? parseItem(*line) : std::nullopt;
+    if (!line) {
+        return std::nullopt;
+    }
+    const auto p = parseItem(*line);
     if (!p) {
         return std::nullopt;
     }
@@ -292,15 +295,20 @@ std::optional<OrderedListExtent> orderedListExtent(const LineAt& lineAt, std::si
     while (const auto above = siblingFrom(lineAt, first, -1, extent.column, extent.delimiter)) {
         first = *above;
     }
-    for (std::optional<std::size_t> item = first; item;
-         item = siblingFrom(lineAt, *item, 1, extent.column, extent.delimiter)) {
-        const auto text = lineAt(*item);
-        const auto parsed = text ? parseItem(*text) : std::nullopt;
+    std::optional<std::size_t> item = first;
+    while (item.has_value()) {
+        const std::size_t at = *item;
+        const auto text = lineAt(at);
+        if (!text) {
+            break;
+        }
+        const auto parsed = parseItem(*text);
         if (!parsed) {
             break;
         }
-        extent.items.push_back(*item);
+        extent.items.push_back(at);
         extent.digits = std::max(extent.digits, static_cast<std::uint8_t>(parsed->delimiter - parsed->digitsStart));
+        item = siblingFrom(lineAt, at, 1, extent.column, extent.delimiter);
     }
     return extent;
 }

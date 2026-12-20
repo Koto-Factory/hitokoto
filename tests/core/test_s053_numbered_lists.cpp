@@ -222,7 +222,7 @@ TEST(S053_NumberedLists, OrderedListExtentFindsItemsAndWidestNumber) {
     EXPECT_EQ(extent->column, 0U);
     EXPECT_EQ(extent->delimiter, u'.');
     EXPECT_FALSE(orderedListExtent(over(lines), 1).has_value()) << "a blank line is no item";
-    EXPECT_EQ(orderedListExtent(over(lines), 6)->items, (std::vector<std::size_t>{6}));
+    EXPECT_EQ(orderedListExtent(over(lines), 6).value_or(OrderedListExtent{}).items, (std::vector<std::size_t>{6}));
 }
 
 // The lists an edit of lines `first` to `last` may have changed: the edited lines that are items, and

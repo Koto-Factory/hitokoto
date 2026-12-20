@@ -249,8 +249,9 @@ private slots:
             QVERIFY(f.open(f.writeFile(QStringLiteral("t.md"), text)));
             f.placeCaret(line, column);
             f.settle();
-            const QString difference = test::redoRestoresTheCaret(
-                f, [&f, backtab] { test::keyClick(f.editor(), backtab ? Qt::Key_Backtab : Qt::Key_Tab); });
+            // A copy: the analyzer of clang-tidy loses track of a captured structured binding.
+            const Qt::Key k = backtab ? Qt::Key_Backtab : Qt::Key_Tab;
+            const QString difference = test::redoRestoresTheCaret(f, [&f, k] { test::keyClick(f.editor(), k); });
             QVERIFY2(difference.isEmpty(), qPrintable(QString::fromLatin1(text) + QStringLiteral(": ") + difference));
         }
     }
@@ -415,7 +416,10 @@ private slots:
         test::typeText(f.window->findBar()->searchField(), QStringLiteral("bold word"));
         QVERIFY(QTest::qWaitFor([&] { return f.window->findController()->isComplete(); }, 10000 * test::kTimeScale));
         const auto match = f.window->findController()->currentMatch();
-        QVERIFY(match.has_value());
+        if (!match) {
+            QFAIL("the search finds the text");
+            return;
+        }
         QCOMPARE(match->start.line, std::size_t{1});
         QCOMPARE(match->start.column, std::size_t{2});
         QCOMPARE(match->end.column, std::size_t{11});
