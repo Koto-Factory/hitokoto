@@ -30,7 +30,7 @@
 
     <Icon Id="hitokoto.ico" SourceFile="!(bindpath.source)\icons\hitokoto.ico" />
     <Property Id="ARPPRODUCTICON" Value="hitokoto.ico" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Daniel-Fuerst/hitokoto" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Koto-Factory/hitokoto" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="hitokoto" />

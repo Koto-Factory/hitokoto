@@ -6,7 +6,7 @@ Installed-Size: @INSTALLED_SIZE@
 Depends: @DEPENDS@, qt6-qpa-plugins, qt6-svg-plugins
 Section: editors
 Priority: optional
-Homepage: https://github.com/Daniel-Fuerst/hitokoto
+Homepage: https://github.com/Koto-Factory/hitokoto
 Description: native single-file hybrid Markdown editor
  hitokoto edits one Markdown file at a time with a hybrid live preview: the
  syntax of headings, emphasis, lists, links, code blocks and tables is hidden

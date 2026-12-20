@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: hitokoto
 Upstream-Contact: Daniel Fürst <daniel@fuerst.priv.at>
-Source: https://github.com/Daniel-Fuerst/hitokoto
+Source: https://github.com/Koto-Factory/hitokoto
 
 Files: *
 Copyright: 2026 Daniel Fürst and the hitokoto contributors
