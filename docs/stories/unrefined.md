@@ -118,7 +118,7 @@ commonmark.js or markdown-it-py (mode `commonmark`) before they are written here
 - **Seen:** 2026-11-13 (Armin, while refining S037): it would be good if hitokoto asked the GitHub
   repository whether a newer release exists and offered the update.
 - **Now:** S036 and S037 publish every version as a GitHub release with the Debian package and the
-  MSI; `https://api.github.com/repos/Daniel-Fuerst/hitokoto/releases/latest` names the newest
+  MSI; `https://api.github.com/repos/Koto-Factory/hitokoto/releases/latest` names the newest
   without a token. hitokoto itself makes no network request at all.
 - **Open:** whether and when hitokoto may go online (the brief says nothing about network access;
   a first request needs the user's consent or at least a setting); what is offered per platform

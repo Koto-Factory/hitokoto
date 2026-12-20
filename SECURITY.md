@@ -16,7 +16,7 @@ The maintainers answer in the report and publish the fix as a new release.
 
 Fixes go into the newest release only; older versions get no separate fixes. Each fix comes as a
 new release, with the Debian package and the Windows installer on the
-[releases page](https://github.com/Daniel-Fuerst/hitokoto/releases) and the package in the AUR.
+[releases page](https://github.com/Koto-Factory/hitokoto/releases) and the package in the AUR.
 
 | Version | Gets fixes |
 | --- | --- |

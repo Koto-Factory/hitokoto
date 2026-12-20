@@ -102,7 +102,7 @@ manual step, and never a package that does not install and start.
     versions would be released with their notes, and release nothing, without `contents: write`. A
     manual run with "publish" on main releases what is missing, like a run after the CI.
 11. **Fetching.** The server asks
-    `https://api.github.com/repos/Daniel-Fuerst/hitokoto/releases/latest` (no token needed), takes
+    `https://api.github.com/repos/Koto-Factory/hitokoto/releases/latest` (no token needed), takes
     the asset `hitokoto_X.Y.Z-1_amd64.deb` and checks it against `SHA256SUMS`.
     `packaging/debian/README.md` documents this; the server itself is out of scope.
 12. **CPack makes no `.deb`.** `CMakeLists.txt` drops `DEB` from `CPACK_GENERATOR` and its

@@ -24,13 +24,13 @@ function(srcinfo_text pkgver sha out)
 \tpkgdesc = A native, single-file hybrid Markdown editor
 \tpkgver = ${pkgver}
 \tpkgrel = 1
-\turl = https://github.com/Daniel-Fuerst/hitokoto
+\turl = https://github.com/Koto-Factory/hitokoto
 \tarch = x86_64
 \tlicense = GPL-3.0-or-later
 \tmakedepends = cmake
 \tmakedepends = ninja
 \tdepends = qt6-base
-\tsource = hitokoto-${pkgver}.tar.gz::https://github.com/Daniel-Fuerst/hitokoto/archive/refs/tags/v${pkgver}.tar.gz
+\tsource = hitokoto-${pkgver}.tar.gz::https://github.com/Koto-Factory/hitokoto/archive/refs/tags/v${pkgver}.tar.gz
 \tsource = hitokoto.desktop
 \tsha256sums = ${sha}
 \tsha256sums = eabd8f8ea10edf6b570fe7772df7219c78ef7a63fe846cd7044ddf12f5e754e9

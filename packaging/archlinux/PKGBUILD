@@ -8,7 +8,7 @@ pkgver=0.5.0
 pkgrel=1
 pkgdesc="A native, single-file hybrid Markdown editor"
 arch=('x86_64')
-url="https://github.com/Daniel-Fuerst/hitokoto"
+url="https://github.com/Koto-Factory/hitokoto"
 license=('GPL-3.0-or-later' 'OFL-1.1')
 depends=(
     'gcc-libs'

@@ -38,7 +38,7 @@ To fetch the newest package automatically (for example into a local apt reposito
 for the latest release; no token is needed:
 
 ```sh
-curl -fsSL https://api.github.com/repos/Daniel-Fuerst/hitokoto/releases/latest |
+curl -fsSL https://api.github.com/repos/Koto-Factory/hitokoto/releases/latest |
   jq -r '.assets[] | select(.name | endswith("_amd64.deb") or . == "SHA256SUMS") | .browser_download_url'
 ```
 
