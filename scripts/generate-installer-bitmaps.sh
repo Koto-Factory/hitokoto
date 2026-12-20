@@ -11,7 +11,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 svg="$root/icons/hitokoto.svg"
 out="$root/packaging/windows"
-colour='#393266' # the background of the logo (icons/hitokoto.svg, .cls-1)
+colour='#2e0b16' # the background of the logo: the middle of the gradient of icons/hitokoto.svg (#4a1222 to #12050a)
 
 if command -v magick >/dev/null; then im=(magick); else im=(convert); fi
 tmp="$(mktemp -d)"
