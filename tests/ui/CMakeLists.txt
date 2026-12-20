@@ -81,7 +81,8 @@ foreach(t IN ITEMS
         tst_s053_numbered_lists
         tst_s055_list_indentation
         tst_s056_blank_lines_paragraph_spacing
-        tst_s057_bundled_themes)
+        tst_s057_bundled_themes
+        tst_s058_heading_wrap_indent)
     hitokoto_ui_test(${t})
 endforeach()
 

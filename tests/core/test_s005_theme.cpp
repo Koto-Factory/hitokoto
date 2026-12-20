@@ -388,6 +388,7 @@ const std::map<std::string, Resolved>& resolvedTokens() {
         ELEMENT_TOKEN("ordered-list.marker", orderedListStyle, marker),
         ELEMENT_TOKEN("ordered-list.weight", orderedListStyle, weight),
         ELEMENT_TOKEN("ordered-list.font-family", orderedListStyle, fontFamily),
+        ELEMENT_TOKEN("ordered-list.right-align", orderedListStyle, rightAlign),
         ELEMENT_TOKEN("properties.background", propertiesStyle, background),
         ELEMENT_TOKEN("properties.text", propertiesStyle, text),
         ELEMENT_TOKEN("properties.key-text", propertiesStyle, keyText),
