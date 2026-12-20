@@ -134,6 +134,7 @@ foreach(name IN ITEMS
         TheDiskImageShipsNoImageFormatPlugins
         TheBundleCarriesTheLicences
         TheBundleIdentityStays
+        TheBundleIconIsAnIcnsFile
         TheScriptsRunWithTheBashOfMacos
         TheReadmeChecksTheDownload)
     add_test(NAME S049_${name}
