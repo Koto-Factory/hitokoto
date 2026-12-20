@@ -9,62 +9,99 @@ objections:
     category: premise
     severity: major
     title: The release issue plans one set of stories, but the version ships whatever is on main
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): decision 5 and the scenario of a minor version: a version holds everything
+      merged since the last tag; stories of the release not merged yet move to the next release
+      before it is closed; the GitHub release and a comment on the release issue list the pull
+      requests since the last tag with title and label. Release branches stay out of the story.
   - id: O2
     category: design
     severity: major
     title: A tag pushed by the workflow starts no workflow, so "Packaging as today" has no trigger
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): decision 3: the release workflow starts "Packaging" for the tagged commit
+      through its manual trigger (workflow_dispatch, the exception to GITHUB_TOKEN starting no
+      workflow); "Packaging" stays a workflow of its own, and only this start publishes (after
+      every green CI on main it builds test packages only, O4).
   - id: O3
     category: failure
     severity: major
     title: After a documentation merge the newest commit of main has no CI run to be green
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): decision 3 and a new scenario: the tag goes to the newest commit of main
+      whose CI run on main is green; documentation merges after it, which start no CI run, are
+      passed over and come with the next version; a red or running CI on the newest commit with a
+      run refuses the release. A stricter rule (no red CI run on main since the last tag) is not
+      wanted.
   - id: O4
     category: operational
     severity: major
     title: Stories are accepted on the packages of every version, which now come only per release
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): decision 6 and the scenario of a merge: after every green CI on main
+      "Packaging" builds the packages of that commit with the build's version as artifacts of its
+      run (no release, no tag, no AUR update), and stories are accepted on them before their
+      release. Retention and the replacement of an earlier Windows test package are settled with
+      the implementation.
   - id: O5
     category: failure
     severity: minor
     title: A release closed with nothing to release stays closed without a version
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): scenario "nothing to release": the issue is opened again with a comment,
+      as with a red CI, so that a closed release issue always stands for a published version.
   - id: O6
     category: failure
     severity: minor
     title: A merge without exactly one version label since the last tag is not handled
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): new scenario: the release is refused, the issue opened again with a
+      comment that names the pull request; after the label is set right, closing again releases,
+      as the tag job stops at such a merge today.
   - id: O7
     category: failure
     severity: minor
     title: One click publishes a version that can be neither moved nor withdrawn
-    disposition: pending
-    disposition_rationale: null
+    disposition: documented
+    disposition_rationale: >-
+      Armin (2026-12-20): closing is the deliberate step, releases are not on the board; no
+      confirmation step. Decision 4 closes the two other ways an issue closes without "Close
+      issue": the project workflow "Auto-close issue" stays off, and pull requests never name a
+      release issue with a closing keyword.
   - id: O8
     category: threat
     severity: minor
     title: The issue's own text reaches a workflow that may push tags
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): decision 4: the workflow takes only number, type, reason for closing and
+      the person closing from the event, through env, never the title or text; a lint in
+      tests/workflows checks it. Release issues are written by maintainers, and only triage or
+      write access can close or change them.
   - id: O9
     category: operational
     severity: minor
     title: The story does not name the behaviour and checks of S030, S034 and S035 that it replaces
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): new section "What this replaces": the tag job per merge of S030 and ADR
+      0010 with its plan cases, S035 decisions 1, 2, 4 and 7 with the lints in
+      s035_wiring_cases.cmake, decision 1 of S034 and S036; unchanged S035 decisions 3, 5, 6 and
+      decision 2 of S034 and S036.
   - id: O10
     category: operational
     severity: minor
     title: The move of the planning to GitHub issues is a precondition but not in "Depends on"
-    disposition: pending
-    disposition_rationale: null
+    disposition: fixed
+    disposition_rationale: >-
+      Armin (2026-12-20): "Depends on" of the story and of its backlog row name "planning as GitHub
+      issues (ADR 0016, planned)"; no story of its own for the move.
 ---
 
 # Review (spec) of S059 — A version only when a release is closed
