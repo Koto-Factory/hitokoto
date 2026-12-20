@@ -70,6 +70,7 @@ story ID (see "Conventions").
 | 61 | [S056](056-blank-lines-paragraph-spacing.md) | Blank lines between blocks show as paragraph spacing | S005, S009, S010, S018, S019, S023, S033 | M | In progress |
 | 62 | [S057](057-bundled-themes.md) | The themes in `themes/` ship with hitokoto and appear in the config folder | S005, S039 | S | In progress |
 | 63 | [S058](058-heading-wrap-indent.md) | Wrapped lines of a heading start under its text | S002, S009, S019 | S | In progress |
+| 64 | [S059](059-versions-when-a-release-closes.md) | A version only when a release is closed | S030, S032, S034, S035, S036, S037, S049 | M | Confirmed |
 
 Sizes: S = up to a day, M = a few days, L = about a week of part-time work (rough).
 
