@@ -52,6 +52,27 @@ function(run_plan)
     endif()
 endfunction()
 
+# The big-endian unsigned 32-bit number at the offset of the file (the lengths of ICNS).
+function(read_be file offset out)
+    file(READ "${file}" hex OFFSET ${offset} LIMIT 4 HEX)
+    math(EXPR value "0x${hex}")
+    set(${out} ${value} PARENT_SCOPE)
+endfunction()
+
+# The four ASCII letters at the offset of the file (the types of ICNS); read as hex, because a
+# text read of a binary file may take more than the limit.
+function(read_tag file offset out)
+    file(READ "${file}" hex OFFSET ${offset} LIMIT 4 HEX)
+    set(tag "")
+    foreach(at IN ITEMS 0 2 4 6)
+        string(SUBSTRING "${hex}" ${at} 2 byte)
+        math(EXPR code "0x${byte}")
+        string(ASCII ${code} letter)
+        string(APPEND tag "${letter}")
+    endforeach()
+    set(${out} "${tag}" PARENT_SCOPE)
+endfunction()
+
 function(expect_ok result messages what)
     if(NOT result EQUAL 0)
         message(FATAL_ERROR "${what} failed (${result}):\n${messages}")
@@ -357,6 +378,34 @@ elseif("${CASE}" STREQUAL "TheBundleIdentityStays")
     expect_contains("${app}" "MACOSX_BUNDLE_GUI_IDENTIFIER dev.hitokoto.editor" "the identifier")
     expect_contains("${app}" "MACOSX_BUNDLE_SHORT_VERSION_STRING \${HITOKOTO_VERSION_CORE}"
                     "the version in Info.plist")
+
+elseif("${CASE}" STREQUAL "TheBundleIconIsAnIcnsFile")
+    # The bundle's icon (src/app/CMakeLists.txt) is a real ICNS file: ImageMagick cannot write ICNS
+    # and wrote an SVG under that name, which macOS does not show. Every entry is a PNG of one of
+    # the sizes macOS asks for, up to 1024 pixels for 512 points on Retina screens.
+    set(icns "${SOURCE_DIR}/icons/hitokoto.icns")
+    file(SIZE "${icns}" size)
+    read_tag("${icns}" 0 magic)
+    expect_eq("${magic}" "icns" "${icns}: ICNS signature")
+    read_be("${icns}" 4 total)
+    expect_eq("${total}" "${size}" "${icns}: length in the header")
+    set(types "")
+    set(offset 8)
+    while(offset LESS size)
+        read_tag("${icns}" ${offset} type)
+        math(EXPR at "${offset} + 4")
+        read_be("${icns}" ${at} length)
+        if(length LESS 16)
+            message(FATAL_ERROR "${icns}: entry ${type} of ${length} bytes")
+        endif()
+        math(EXPR at "${offset} + 8")
+        file(READ "${icns}" png OFFSET ${at} LIMIT 8 HEX)
+        expect_eq("${png}" "89504e470d0a1a0a" "${icns}: entry ${type} is a PNG")
+        list(APPEND types "${type}")
+        math(EXPR offset "${offset} + ${length}")
+    endwhile()
+    expect_eq("${offset}" "${size}" "${icns}: the entries fill the file")
+    expect_eq("${types}" "icp4;ic11;icp5;ic12;ic07;ic13;ic08;ic14;ic09;ic10" "${icns}: entries")
 
 elseif("${CASE}" STREQUAL "TheScriptsRunWithTheBashOfMacos")
     # macOS brings bash 3.2: no mapfile, no associative arrays, no ${x,,}.
