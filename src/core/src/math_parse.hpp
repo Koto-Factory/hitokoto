@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// S045: the LaTeX math subset read into a tree, which math_layout.cpp lays out. Internal to the core.
+// S045, S060: the LaTeX math subset read into a tree, which math_layout.cpp lays out. Internal to the core.
 #pragma once
 
 #include "hitokoto/core/math.hpp"
@@ -23,6 +23,7 @@ struct Node {
         Scripts,    ///< children: base, superscript, subscript (Null when absent)
         Fraction,   ///< children: numerator, denominator; `rule` false for \binom; `left`/`right` delimiters
         Radical,    ///< children: radicand, degree (Null for \sqrt without one)
+        Accent,     ///< children: base; `ch` glyph, `rule` for over/under rules, `below`, `stretch`
         Delimited,  ///< children: body; `left`, `right` (0 = null delimiter)
         LargeOp,    ///< `ch`; `limits` for limits above and below in display style
         Text,       ///< `text` upright, from \text, \mathrm, operator names; `cls`, `limits`
@@ -38,6 +39,8 @@ struct Node {
     char32_t left = 0;
     char32_t right = 0;
     bool rule = true;
+    bool below = false;    ///< Accent: an underrule rather than an overrule or glyph accent
+    bool stretch = false;  ///< Accent: grow the glyph through horizontal MATH constructions
     bool limits = false;
     bool displayCells = false;     ///< Array: cells in display style (aligned), else text style
     std::int8_t forcedStyle = -1;  ///< Fraction: 0 display (\dfrac), 1 text (\tfrac), -1 the surrounding style

@@ -82,7 +82,8 @@ foreach(t IN ITEMS
         tst_s055_list_indentation
         tst_s056_blank_lines_paragraph_spacing
         tst_s057_bundled_themes
-        tst_s058_heading_wrap_indent)
+        tst_s058_heading_wrap_indent
+        tst_s060_math_accents)
     hitokoto_ui_test(${t})
 endforeach()
 
@@ -91,6 +92,7 @@ target_compile_definitions(tst_s044_math_source PRIVATE HITOKOTO_SOURCE_DIR="${P
 target_compile_definitions(tst_s045_bundled_math_font PRIVATE HITOKOTO_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 target_compile_definitions(tst_s046_typeset_inline_math PRIVATE HITOKOTO_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 target_compile_definitions(tst_s047_typeset_display_math PRIVATE HITOKOTO_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_compile_definitions(tst_s060_math_accents PRIVATE HITOKOTO_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 # S057: compares the bundled themes with the files of themes/.
 target_compile_definitions(tst_s057_bundled_themes PRIVATE HITOKOTO_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 

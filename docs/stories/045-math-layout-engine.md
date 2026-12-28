@@ -59,8 +59,8 @@ fractions, roots, limits, matrices and aligned equations read as they do in prin
   the font's metrics through `QtMathFont` (`fonts/stix-two-math`, OFL).
 - **Tests added:** `S045_MathLayout` (core), `tst_s045_bundled_math_font` (UI), `fuzz_math`
   (formulas and MATH tables), benchmark `S045_LayoutMaxwellEquations`.
-- **Next:** Daniel checks the sample's formulas in the app and marks the story Done; accents,
-  macros, `ssty` and MathKern wait in `unrefined.md`.
+- **Next:** Daniel checks the sample's formulas in the app and marks the story Done; macros,
+  `ssty` and MathKern wait in `unrefined.md`. Common accents are S060.
 
 ## Tests
 
@@ -93,5 +93,5 @@ fractions, roots, limits, matrices and aligned equations read as they do in prin
 - `src/ui/math_font.cpp`: `QtMathFont` reads metrics from `QRawFont` loaded at one pixel per
   design unit; `bundledMathTable()` and `bundledMathMetrics()` are made on first use.
 
-Not yet: script-style glyph variants (`ssty`), cut-ins (MathKern), accents (`\hat`, `\vec`),
-macros. A benchmark of the layout comes with S046, where the UI caches layouts.
+Not yet: script-style glyph variants (`ssty`), cut-ins (MathKern), macros. Common accents are
+S060. A benchmark of the layout comes with S046, where the UI caches layouts.

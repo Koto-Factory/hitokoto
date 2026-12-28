@@ -268,22 +268,19 @@ commonmark.js or markdown-it-py (mode `commonmark`) before they are written here
   paragraph (a blank line added in the same undo step, as typing does) or join it to the table as
   GFM reads the text; what undo and the source view show then.
 
-## Math accents (`\hat`, `\vec`, …)
+## Math accent attachment and flattened forms
 
 - **Seen:** 2026-11-24, while finishing S045–S047: `$\hat{x}$`, `$\vec{v}$`, `$\bar{z}$`,
-  `$\tilde{a}$`, `$\dot{x}$` and `$\widehat{AB}$` show their source in `math.error` with the
-  tooltip "unknown command \hat" (and so on); S045 lists accents under "Not yet".
-- **LaTeX, KaTeX, Pandoc:** LaTeX sets the accent over its base, centred on the base's skew (for
-  italic letters to the right), with wide accents (`\widehat`, `\widetilde`) and `\overline`
-  stretching to the base's width; with OpenType math fonts (unicode-math) the font's
-  `MathTopAccentAttachment`, `AccentBaseHeight` and flattened accent forms (`flac`) place them.
-  KaTeX supports the same accents. Pandoc passes the TeX on to MathJax or KaTeX for HTML and
-  converts it to MathML (texmath) or keeps it for LaTeX output.
-- **hitokoto:** no accent in the parser or the layout engine (`math_parse.cpp`, `math_layout.cpp`).
-- **Open:** which accents (at least the ten of LaTeX's `\hat` family, `\overline`/`\underline`,
-  the wide ones); attachment from the MATH table (`MathTopAccentAttachment`, `AccentBaseHeight`,
-  `flac`) or a simpler centring; stretching of wide accents from variants and assemblies, as
-  delimiters do.
+  `$\tilde{a}$`, `$\dot{x}$` and `$\widehat{AB}$` showed their source in `math.error` with
+  "unknown command". The common accent set is now refined as S060 (2026-12-28).
+- **Now:** S060 parses the common accents, centres glyph accents on the base with its italic
+  correction, stretches `\widehat` and `\widetilde` through horizontal MATH variants or
+  assemblies, and draws `\overline`/`\underline` from the MATH bar constants.
+  `tests/data/math-accents.md` is the manual acceptance document.
+- **Open:** whether to refine glyph placement with `MathTopAccentAttachment`, `AccentBaseHeight`
+  and flattened accent forms (`flac`), as unicode-math does, and which further accents (for
+  example extensible arrows) to add. LaTeX, KaTeX and Pandoc leave the detailed placement to
+  their math renderers; hitokoto's current centring is deliberately simpler.
 
 ## Math macros (`\newcommand`)
 

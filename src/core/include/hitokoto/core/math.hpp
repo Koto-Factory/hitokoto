@@ -182,8 +182,8 @@ struct MathLayout {
 };
 
 /// Lays out the LaTeX `source` of one formula at `pixelSize` pixels per em, in display style
-/// (`$$`) or text style (`$`). The subset is S045's; anything else gives an error. Linear in the
-/// source, at most 64 levels of nesting.
+/// (`$$`) or text style (`$`). The subset is S045's plus S060's common accents; anything else
+/// gives an error. Linear in the source, at most 64 levels of nesting.
 [[nodiscard]] MathLayout layoutMath(std::u16string_view source, const MathFont& font, const MathTable& table,
                                     double pixelSize, bool display);
 
