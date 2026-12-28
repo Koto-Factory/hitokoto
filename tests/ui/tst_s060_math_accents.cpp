@@ -21,7 +21,12 @@ std::vector<std::pair<std::u16string, bool>> sampleFormulas() {
         return {};
     }
     std::vector<std::u16string> lines;
-    for (const QString& line : QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'))) {
+    QString text = QString::fromUtf8(file.readAll());
+    // Git checks text out with native line endings on Windows; QTextDocument exposes lines without
+    // the carriage return, so do the same before handing the lines to the core.
+    text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+    text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    for (const QString& line : text.split(QLatin1Char('\n'))) {
         lines.push_back(line.toStdU16String());
     }
     const auto shown = test::registry().renderDocument(lines, {});
