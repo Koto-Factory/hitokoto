@@ -119,3 +119,16 @@ TEST(S002_Headings, PropertyRenderIsWellFormed) {
         }
     }
 }
+
+TEST(S002_Headings, ClosingHashesAreHidden) {
+    const auto r = show(u"## Title ##");
+    ASSERT_EQ(r.hidden.size(), 2u);
+    EXPECT_EQ(r.hidden[1], (HiddenRange{{9, 2}, HideMode::Collapse}));
+}
+
+TEST(S002_Headings, ClosingHashesAreMarkersWhenRevealed) {
+    const auto r = show(u"## Title ##", true);
+    EXPECT_TRUE(r.hidden.empty());
+    ASSERT_EQ(r.runs.size(), 3u);
+    EXPECT_EQ(r.runs[2], (StyleRun{{9, 2}, Role::Marker, 2}));
+}

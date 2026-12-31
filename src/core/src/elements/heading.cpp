@@ -46,7 +46,27 @@ public:
         const auto textStart = match.marker.end();
         const auto lineLength = static_cast<std::uint32_t>(line.size());
         if (lineLength > textStart) {
-            out.runs.push_back({Span{textStart, lineLength - textStart}, Role::HeadingText, match.level});
+            // dirty fix for hiding optional hashing-markers at the end
+            std::uint32_t i = lineLength;
+            while (i > textStart && line[i - 1] == u' ') {
+                --i;
+            }
+            const std::uint32_t hashesEnd = i;
+            while (i > textStart && line[i - 1] == u'#') {
+                --i;
+            }
+
+            const bool hasClosing = i < hashesEnd && line[i - 1] == u' ';
+            const std::uint32_t textEnd = hasClosing ? i : lineLength;
+
+            out.runs.push_back({Span{textStart, textEnd - textStart}, Role::HeadingText, match.level});
+
+            if (i < hashesEnd && line[i - 1] == u' ' && !context.revealed) {
+                out.hidden.push_back({Span{i, hashesEnd - i}, HideMode::Collapse});
+            } else if (i < hashesEnd && line[i - 1] == u' ' && context.revealed) {
+                out.runs.push_back({Span{i, hashesEnd - i}, Role::Marker, match.level});
+            }
+
             if (!context.revealed) {
                 out.wrapIndent = textStart;  // S058: wrapped lines start under the text, not the hidden `#`
             }
