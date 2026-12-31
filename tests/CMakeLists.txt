@@ -40,6 +40,7 @@ add_executable(hitokoto_core_tests
     core/test_s056_blank_lines_paragraph_spacing.cpp
     core/test_s057_bundled_themes.cpp
     core/test_s058_heading_wrap_indent.cpp
+    core/test_s060_math_accents.cpp
     core/test_s004_save.cpp
     core/test_s005_theme.cpp
     core/test_s007_large_files.cpp

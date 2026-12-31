@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// S045: laying out the tree of math_parse.cpp. The rules are TeX's (The TeXbook, appendix G),
+// S045, S060: laying out the tree of math_parse.cpp. The rules are TeX's (The TeXbook, appendix G),
 // with the distances taken from the font's MATH table the way OpenType math and MathML Core
 // define them. Boxes are measured in pixels with y upwards inside this file; the result is turned
 // to y downwards for the UI at the end.
@@ -103,6 +103,8 @@ public:
                 return fraction(n, s);
             case Node::Kind::Radical:
                 return radical(n, s);
+            case Node::Kind::Accent:
+                return accent(n, s);
             case Node::Kind::Delimited:
                 return delimited(n.left, node(n.children[0], s), n.right, s);
             case Node::Kind::LargeOp:
@@ -390,6 +392,106 @@ private:
         } else {
             out.width = length;
         }
+        return out;
+    }
+
+    /// An accent box is measured by its ink as well as its advance: combining accents have zero
+    /// advance in the font, but their outlines still need a width and a centring position.
+    Box accentGlyphBox(std::uint16_t glyph, Style s) {
+        Box b;
+        const double u = unit(s);
+        const GlyphBounds bounds = font_.bounds(glyph);
+        const double advance = font_.advance(glyph) * u;
+        const double inkWidth = std::max(0.0, (bounds.xMax - bounds.xMin) * u);
+        b.width = std::max(advance, inkWidth);
+        b.height = std::max(0.0, bounds.yMax * u);
+        b.depth = std::max(0.0, -bounds.yMin * u);
+        const double inkOffset = (b.width - inkWidth) / 2;
+        b.glyphs.push_back({glyph, inkOffset - bounds.xMin * u, 0, px(s)});
+        return b;
+    }
+
+    /// The horizontal counterpart of stretch(), for accents whose base glyph has no advance.
+    Box stretchAccent(std::uint16_t glyph, double target, Style s) {
+        Box base = accentGlyphBox(glyph, s);
+        if (base.width >= target) {
+            return base;
+        }
+        const auto it = table_.horizontal.find(glyph);
+        if (it == table_.horizontal.end()) {
+            return base;
+        }
+        const GlyphConstruction& construction = it->second;
+        for (const GlyphVariant& variant : construction.variants) {
+            Box candidate = accentGlyphBox(variant.glyph, s);
+            if (candidate.width >= target) {
+                return candidate;
+            }
+        }
+        if (!construction.assembly.empty()) {
+            return assemble(construction.assembly, target, s, false);
+        }
+        return construction.variants.empty() ? base : accentGlyphBox(construction.variants.back().glyph, s);
+    }
+
+    static bool singleCharacter(const Node& n) {
+        if (n.kind == Node::Kind::Symbol) {
+            return true;
+        }
+        return n.kind == Node::Kind::Group && n.children.size() == 1 && singleCharacter(n.children[0]);
+    }
+
+    /// S060: an accent is one atom with one base. Glyph accents sit above the base (or below for
+    /// an underrule); rules use the MATH bar metrics and span the base's full width.
+    Box accent(const Node& n, Style s) {
+        Box base = node(n.children[0], {s.level, true});
+        if (error_) {
+            return {};
+        }
+        // TeX applies the nucleus's italic correction only to a single character, not to the last
+        // letter of a multi-character group.
+        const double italic = singleCharacter(n.children[0]) ? base.italic : 0;
+        if (n.rule) {
+            Box out;
+            place(out, base, 0, 0);
+            out.width = base.width;
+            out.height = base.height;
+            out.depth = base.depth;
+            out.italic = italic;
+            if (n.below) {
+                const double gap = k(c_.underbarVerticalGap, s);
+                const double rule = k(c_.underbarRuleThickness, s);
+                const double y = -base.depth - gap - rule;
+                out.rules.push_back({0, y, base.width, rule});
+                out.depth = std::max(out.depth, -y + k(c_.underbarExtraDescender, s));
+            } else {
+                const double gap = k(c_.overbarVerticalGap, s);
+                const double rule = k(c_.overbarRuleThickness, s);
+                const double y = base.height + gap;
+                out.rules.push_back({0, y, base.width, rule});
+                out.height = std::max(out.height, y + rule + k(c_.overbarExtraAscender, s));
+            }
+            return out;
+        }
+
+        const std::uint16_t glyph = glyphFor(n.ch);
+        if (glyph == 0) {
+            return {};
+        }
+        Box mark = n.stretch ? stretchAccent(glyph, base.width, s) : accentGlyphBox(glyph, s);
+        if (error_) {
+            return {};
+        }
+        const double target = std::max(base.height, k(c_.accentBaseHeight, s));
+        const double dy = target + mark.depth;
+        const double dx = (base.width - mark.width) / 2 + italic / 2;
+        Box out;
+        place(out, base, 0, 0);
+        place(out, mark, dx, dy);
+        out.width = std::max(base.width, dx + mark.width);
+        out.height = std::max(base.height, dy + mark.height);
+        out.depth = base.depth;
+        out.italic = italic;
         return out;
     }
 

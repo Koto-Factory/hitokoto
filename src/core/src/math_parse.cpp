@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// S045: reading the LaTeX math subset (S045, decision 4) into a tree. One pass over the source;
-// each node consumes at least one token, so the tree is linear in the source, and nesting stops at
-// 64 levels with an error instead of a deep recursion.
+// S045, S060: reading the LaTeX math subset (S045, decision 4, plus S060 accents) into a tree. One pass over the
+// source; each node consumes at least one token, so the tree is linear in the source, and nesting stops at 64 levels
+// with an error instead of a deep recursion.
 #include "math_parse.hpp"
 
 #include <algorithm>
@@ -227,6 +227,34 @@ constexpr std::array kSpaces{
 /// Commands that change nothing in this subset (style switches TeX applies to the rest of a group).
 constexpr std::array<std::u16string_view, 6> kIgnored{u"displaystyle",      u"textstyle", u"scriptstyle",
                                                       u"scriptscriptstyle", u"limits",    u"nolimits"};
+
+/// S060: the combining glyph (or a rule) and the placement of one accent command.
+struct AccentSpec {
+    std::u16string_view name;
+    char32_t ch;
+    bool below;
+    bool rule;
+    bool stretch;
+};
+
+constexpr std::array kAccents{
+    AccentSpec{u"hat", U'\u0302', false, false, false},   AccentSpec{u"widehat", U'\u0302', false, false, true},
+    AccentSpec{u"tilde", U'\u0303', false, false, false}, AccentSpec{u"widetilde", U'\u0303', false, false, true},
+    AccentSpec{u"bar", U'\u0305', false, false, false},   AccentSpec{u"overline", 0, false, true, false},
+    AccentSpec{u"vec", U'\u20D7', false, false, false},   AccentSpec{u"dot", U'\u0307', false, false, false},
+    AccentSpec{u"ddot", U'\u0308', false, false, false},  AccentSpec{u"breve", U'\u0306', false, false, false},
+    AccentSpec{u"underline", 0, true, true, false},       AccentSpec{u"acute", U'\u0301', false, false, false},
+    AccentSpec{u"grave", U'\u0300', false, false, false}, AccentSpec{u"check", U'\u030C', false, false, false},
+};
+
+const AccentSpec* findAccent(std::u16string_view name) {
+    for (const AccentSpec& spec : kAccents) {
+        if (spec.name == name) {
+            return &spec;
+        }
+    }
+    return nullptr;
+}
 
 char32_t mapLatin(char32_t c, Variant v) {
     const bool lower = c >= U'a' && c <= U'z';
@@ -980,6 +1008,21 @@ private:
         return std::nullopt;
     }
 
+    Node accent(const Token& t, const AccentSpec& spec) {
+        if (!enter(t.position)) {
+            return nullNode();
+        }
+        Node n;
+        n.kind = Node::Kind::Accent;
+        n.ch = spec.ch;
+        n.below = spec.below;
+        n.rule = spec.rule;
+        n.stretch = spec.stretch;
+        n.children.push_back(argument(t.position));
+        leave();
+        return n;
+    }
+
     Node fraction(const Token& t) {
         if (!enter(t.position)) {
             return nullNode();
@@ -1085,6 +1128,9 @@ private:
         }
         if (std::optional<Node> simple = simpleCommand(name)) {
             return std::move(*simple);
+        }
+        if (const AccentSpec* spec = findAccent(name)) {
+            return accent(t, *spec);
         }
         using Handler = Node (Parser::*)(const Token&);
         struct Entry {
